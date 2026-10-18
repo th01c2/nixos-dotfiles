@@ -517,11 +517,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791208074,
-        "narHash": "sha256-Cxgz6FiblOLpDoBB2gb0D+ieFBGG67zRt8bICK2u2ss=",
+        "lastModified": 1791566073,
+        "narHash": "sha256-UBD8V3jvT+XJ3fYVjEo5J2w4BOmVu+Z+mEUrFsju9jw=",
         "owner": "th01c2",
         "repo": "pillbar",
-        "rev": "6b8256af305a53653baa8fcbfe292e17fb85469c",
+        "rev": "441fdf156c5aa8ad76e9b93af458e48291c3d43b",
         "type": "github"
       },
       "original": {

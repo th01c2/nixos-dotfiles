@@ -87,7 +87,7 @@
   # SYSTEM IDENTITY & LOCALIZATION
   # ================================
   networking.hostName = "nixos-sebastian";
-  time.timeZone = "Europe/Bucharest";
+  time.timeZone = "Europe/Belgium";
   
   i18n = {
     defaultLocale = "en_US.UTF-8";

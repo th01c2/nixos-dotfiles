@@ -57,6 +57,12 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("swaync") -- was "xexec-once" (typo) in hyprland.conf
     hl.exec_cmd("pillbar") -- pillbar startup
+
+    -- Clipboard: keep contents alive after the source window closes
+    hl.exec_cmd("wl-clip-persist --clipboard regular")
+    -- Clipboard history (text + images)
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
 
 -------------------------------
@@ -129,7 +135,7 @@ hl.config({
     },
 
     animations = {
-        enabled = false,
+        enabled = true,
     },
 
     dwindle = {
@@ -146,29 +152,40 @@ hl.config({
     },
 })
 
--- Default curves, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
-hl.curve("easeOutQuint",   { type = "bezier", points = { { 0.23, 1 },    { 0.32, 1 } } })
-hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
-hl.curve("linear",         { type = "bezier", points = { { 0, 0 },       { 1, 1 } } })
-hl.curve("almostLinear",   { type = "bezier", points = { { 0.5, 0.5 },   { 0.75, 1 } } })
-hl.curve("quick",          { type = "bezier", points = { { 0.15, 0 },    { 0.1, 1 } } })
+-- macOS-style curves
+hl.curve("macOut",    { type = "bezier", points = { { 0.32, 0.72 }, { 0.0, 1.0 } } })   -- smooth decel (main one)
+hl.curve("macSpring", { type = "bezier", points = { { 0.34, 1.35 }, { 0.64, 1.0 } } })  -- slight overshoot, "springy"
+hl.curve("macIn",     { type = "bezier", points = { { 0.4, 0.0 },   { 1.0, 1.0 } } })   -- ease-in for closing
+hl.curve("macLinear", { type = "bezier", points = { { 0, 0 },       { 1, 1 } } })
 
-hl.animation({ leaf = "global",        enabled = true, speed = 10,    bezier = "default" })
-hl.animation({ leaf = "border",        enabled = true, speed = 5.39,  bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows",       enabled = true, speed = 4.79,  bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn",     enabled = true, speed = 4.1,   bezier = "easeOutQuint", style = "popin 87%" })
-hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.49,  bezier = "linear",       style = "popin 87%" })
-hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.73,  bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.46,  bezier = "almostLinear" })
-hl.animation({ leaf = "fade",          enabled = true, speed = 3.03,  bezier = "quick" })
-hl.animation({ leaf = "layers",        enabled = true, speed = 3.81,  bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,     bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5,   bezier = "linear",       style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1.79,  bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39,  bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 1.94,  bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 1.21,  bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94,  bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "global",        enabled = true, speed = 5,   bezier = "macOut" })
+
+-- Windows: open with a springy scale-up, close with quick shrink + fade
+hl.animation({ leaf = "windows",       enabled = true, speed = 5,   bezier = "macOut" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 5,   bezier = "macSpring", style = "popin 85%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 3.5, bezier = "macIn",     style = "popin 90%" })
+hl.animation({ leaf = "windowsMove",   enabled = true, speed = 5,   bezier = "macOut" })
+
+-- Fades
+hl.animation({ leaf = "fade",          enabled = true, speed = 4,   bezier = "macOut" })
+hl.animation({ leaf = "fadeIn",        enabled = true, speed = 4,   bezier = "macOut" })
+hl.animation({ leaf = "fadeOut",       enabled = true, speed = 3,   bezier = "macIn" })
+
+-- Borders
+hl.animation({ leaf = "border",        enabled = true, speed = 6,   bezier = "macOut" })
+hl.animation({ leaf = "borderangle",   enabled = true, speed = 6,   bezier = "macLinear" })
+
+-- Layers (fuzzel, swaync, pillbar): fade only, so the bar doesn't slide in oddly
+hl.animation({ leaf = "layers",        enabled = true, speed = 4,   bezier = "macOut" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,   bezier = "macOut", style = "fade" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 3,   bezier = "macIn",  style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 4,   bezier = "macOut" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 3,   bezier = "macIn" })
+
+-- Workspaces: horizontal slide like swiping between Spaces
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 5,   bezier = "macOut", style = "slide" })
+hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 5,   bezier = "macOut", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5,   bezier = "macOut", style = "slide" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -231,6 +248,9 @@ hl.bind(mainMod .. " + P",         hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J",         hl.dsp.layout("togglesplit")) -- dwindle
 hl.bind(mainMod .. " + Z",         hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("hyprlock"))
+
+-- Clipboard history picker (SUPER+V is already used for float toggle)
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd('cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
