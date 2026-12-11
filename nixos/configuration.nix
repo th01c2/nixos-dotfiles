@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, lib, ... }:
+{config, pkgs, inputs, lib, ... }:
 {
   # ================================
   # IMPORTS
@@ -21,9 +21,9 @@
     };
 
     kernelPackages = pkgs.linuxPackages_latest;
-    kernelModules = [ "v4l2loopback" "amneziawg" ];
+    kernelModules = [ "amneziawg" ];
+    kernelParams = [ "amd_pstate=active" ];
     extraModulePackages = [ 
-      config.boot.kernelPackages.v4l2loopback 
       config.boot.kernelPackages.amneziawg
     ];
     binfmt.emulatedSystems = [ "aarch64-linux" ];
@@ -44,6 +44,7 @@
       libvdpau-va-gl
       libva
       libva-vdpau-driver
+      mesa
     ];
   };
 
@@ -87,7 +88,7 @@
   # SYSTEM IDENTITY & LOCALIZATION
   # ================================
   networking.hostName = "nixos-sebastian";
-  time.timeZone = "Europe/Belgium";
+  time.timeZone = "Europe/Brussels";
   
   i18n = {
     defaultLocale = "en_US.UTF-8";
@@ -116,27 +117,63 @@
 
     firewall = {
       enable = true;
-      allowedTCPPorts = [ 22 ];                 
-      allowedUDPPorts = [ ];              
-      trustedInterfaces = [ "tun0" "wg0" ];                 
-      checkReversePath = "loose";                         
+      allowedTCPPorts = [ 22 ];
+      allowedUDPPorts = [ ];
+      trustedInterfaces = [ "tun0" "wg0" ];
+      checkReversePath = "loose";
     };
-    nftables.enable = true;
+
+    nftables = {
+      enable = true;
+      tables.killswitch = {
+        family = "inet";
+        content = ''
+          chain output {
+            type filter hook output priority 0; policy accept;
+
+            oifname "lo" accept
+            oifname "wg0" accept
+
+            meta mark 0xca6c accept
+
+            ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255 } accept
+            ip6 daddr { fe80::/10, fc00::/7, ff00::/8 } accept
+
+            udp dport 53 ip daddr { 1.1.1.1, 1.0.0.1 } accept
+            tcp dport 53 ip daddr { 1.1.1.1, 1.0.0.1 } accept
+
+            reject
+          }
+        '';
+      };
+    };
   };
 
-   # ================================
+  # ================================
   # SYSTEMD SERVICES (AmneziaWG)
   # ================================
+  # Type=simple so boot never waits on the VPN. The script retries
+  # awg-quick every 5s until DNS/network are up, then idles to keep
+  # the service "active" so ExecStop can bring the tunnel down.
   systemd.services.awg-wg0 = {
     description = "AmneziaWG tunnel wg0";
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
+    after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
+    startLimitIntervalSec = 0;
+
+    script = ''
+      until ${pkgs.amneziawg-tools}/bin/awg-quick up /etc/amnezia/wg0.conf; do
+        echo "awg-quick up failed, retrying in 5s" >&2
+        sleep 5
+      done
+      exec ${pkgs.coreutils}/bin/sleep infinity
+    '';
+
     serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.amneziawg-tools}/bin/awg-quick up /etc/amnezia/wg0.conf";
-      ExecStop = "${pkgs.amneziawg-tools}/bin/awg-quick down /etc/amnezia/wg0.conf";
+      Type = "simple";
+      Restart = "on-failure";
+      RestartSec = 5;
+      ExecStop = "-${pkgs.amneziawg-tools}/bin/awg-quick down /etc/amnezia/wg0.conf";
     };
   };
 
@@ -149,17 +186,19 @@
     enable = true;
     settings = {
       battery = {
-        governor = "schedutil";
-        turbo = "auto";
+        governor = "powersave";
+        energy_performance_preference = "balance_performance"; # Fast & efficient (no lag)
+        turbo = "auto";                                       # Allow quick boosts when needed
       };
       charger = {
         governor = "performance";
+        energy_performance_preference = "performance";
         turbo = "auto";
       };
     };
   };
 
-  services.thermald.enable = true;
+
   services.upower.enable = true;
   services.fstrim.enable = true;
 
@@ -262,6 +301,7 @@
   environment.systemPackages = with pkgs; [
     inputs.prismlauncher-cracked.packages.${pkgs.stdenv.hostPlatform.system}.prismlauncher
     thunar-archive-plugin
+    telegram-desktop
     thunar-volman
     tree-sitter
     gcc
@@ -285,16 +325,12 @@
     git-repo
     android-tools
     android-studio
-    apktool
-    apksigner
     python3
     curl
     wget
-    thunderbird
     deluge
     distrobox
     qemu-utils
-    virt-viewer
     usbutils
     woeusb-ng
     ntfs3g
@@ -305,12 +341,10 @@
     jadx
     jdk25
     wireshark
-    telegram-desktop
     codex
-    stremio-linux-shell
     yt-dlp
-    remmina
     cifs-utils
+    whatsapp-electron
   ];
 
   # ================================
