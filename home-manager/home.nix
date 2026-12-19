@@ -18,6 +18,11 @@
   nerd-fonts.hack
   font-awesome
   inputs.pillbar.packages.${pkgs.stdenv.hostPlatform.system}.default
+  (inputs.solidtime-native.lib.${pkgs.stdenv.hostPlatform.system}.mkPackage {
+    endpoint = "http://10.0.0.1:8000";
+    clientId = "01a28f1f-3d41-7160-9863-d25a4db2dc4b";
+    redirectUri = "solidtime-native://oauth/callback";
+  })
 ];
 
   stylix = {
@@ -87,5 +92,13 @@
 
   };
   programs.home-manager.enable = true;
+
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "x-scheme-handler/solidtime-native" =
+        "io.github.th01c2.solidtime_native.desktop";
+    };
+  };
 
 }

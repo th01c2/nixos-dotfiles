@@ -24,6 +24,11 @@
       url = "github:th01c2/pillbar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    solidtime-native = {
+      url = "github:th01c2/solidtime-native";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, stylix, prismlauncher-cracked, ... }@inputs: {

@@ -556,6 +556,7 @@
         "nixpkgs": "nixpkgs_2",
         "pillbar": "pillbar",
         "prismlauncher-cracked": "prismlauncher-cracked",
+        "solidtime-native": "solidtime-native",
         "stylix": "stylix"
       }
     },
@@ -578,6 +579,26 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "solidtime-native": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797706590,
+        "narHash": "sha256-VTmwOGTNsifYTpRPw6nn2IgnKGdA76GS1N+QYInOElk=",
+        "owner": "th01c2",
+        "repo": "solidtime-native",
+        "rev": "e08d41dd1175d476d306f2876371fbebbe63dc62",
+        "type": "github"
+      },
+      "original": {
+        "owner": "th01c2",
+        "repo": "solidtime-native",
         "type": "github"
       }
     },
