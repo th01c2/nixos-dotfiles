@@ -589,11 +589,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797708947,
-        "narHash": "sha256-kOAEXOe7CJE13z8lzC5FvQOlVIDBw896/wvGCQ+xbnA=",
+        "lastModified": 1797709219,
+        "narHash": "sha256-YWxkwFJVtEqtI6cwMFyGTMWUF/4qda6b6hguMC9em4s=",
         "owner": "th01c2",
         "repo": "solidtime-native",
-        "rev": "24a4d4a8c15a58226a9fa8209d89941728a62279",
+        "rev": "d4d0b8eff22f7127333863a62b5eac06255cae61",
         "type": "github"
       },
       "original": {
